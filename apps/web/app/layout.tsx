@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { JetBrains_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -48,7 +49,23 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={jetbrainsMono.variable}>
       <body>
-        <script
+        <Script id="theme-initialization" strategy="beforeInteractive">
+          {`(() => {
+            try {
+              const stored = localStorage.getItem("theme") || "system";
+              const theme = stored === "system"
+                ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+                : stored;
+              const root = document.documentElement;
+              root.classList.remove("light", "dark");
+              root.classList.add(theme);
+              if (theme === "light" || theme === "dark") root.style.colorScheme = theme;
+            } catch {}
+          })();`}
+        </Script>
+        <Script
+          id="service-worker-registration"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `if("serviceWorker"in navigator){navigator.serviceWorker.register("/sw.js")}`,
           }}

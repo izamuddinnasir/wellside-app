@@ -23,6 +23,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ReportMonthPicker } from "./report-month-picker";
 import { ReportExportButtons } from "./report-export-buttons";
+import { fetchAllReportRows } from "./report-data";
 import "./print.css";
 
 type Relation<T> = T | T[] | null;
@@ -361,15 +362,23 @@ async function ReportContent({ searchParams }: ReportPageProps) {
         .eq("payment_status", "paid")
         .gte("paid_at", prevRange.monthStartTimestamp)
         .lte("paid_at", prevRange.monthEndTimestamp),
-      supabase
-        .from("bookings")
-        .select("booking_date")
-        .not("booking_date", "is", null),
-      supabase
-        .from("tickets")
-        .select("paid_at")
-        .eq("payment_status", "paid")
-        .not("paid_at", "is", null),
+      fetchAllReportRows((from, to) =>
+        supabase
+          .from("bookings")
+          .select("booking_date")
+          .not("booking_date", "is", null)
+          .order("id")
+          .range(from, to),
+      ),
+      fetchAllReportRows((from, to) =>
+        supabase
+          .from("tickets")
+          .select("paid_at")
+          .eq("payment_status", "paid")
+          .not("paid_at", "is", null)
+          .order("id")
+          .range(from, to),
+      ),
     ]);
 
   const hasError =
@@ -404,7 +413,7 @@ async function ReportContent({ searchParams }: ReportPageProps) {
     if (Number.isNaN(date.getTime())) {
       return;
     }
-    const monthValue = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    const monthValue = getMalaysiaDateString(date).slice(0, 7);
     dataMonthsSet.add(monthValue);
   });
   dataMonthsSet.add(selectedMonthValue);
