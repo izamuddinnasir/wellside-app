@@ -357,7 +357,7 @@ export default async function ConfirmingBookingPage({
         const { payload, customerEmail } =
           buildBookingConfirmationPayload(bookingDetails);
 
-        const { data: adminRows, error: adminError } = await supabase
+        const { data: adminRows, error: adminError } = await createAdminAuthClient()
           .from("profiles")
           .select("email")
           .eq("role", "admin")

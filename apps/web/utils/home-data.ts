@@ -1,7 +1,7 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
-import { createClient } from "@supabase/supabase-js";
+import { createAdminAuthClient } from "@/utils/supabase/admin";
 
 type Service = {
   id: string;
@@ -15,27 +15,9 @@ type BarberOption = {
   name: string;
 };
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseKey =
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-const getPublicSupabaseClient = () => {
-  if (!supabaseUrl || !supabaseKey) {
-    throw new Error("Missing Supabase environment variables.");
-  }
-
-  return createClient(supabaseUrl, supabaseKey, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  });
-};
-
 export const getCachedActiveServices = unstable_cache(
   async (): Promise<Service[]> => {
-    const supabase = getPublicSupabaseClient();
+    const supabase = createAdminAuthClient();
     const { data, error } = await supabase
       .from("services")
       .select("id, name, base_price, duration_minutes")
@@ -55,7 +37,7 @@ export const getCachedActiveServices = unstable_cache(
 
 export const getCachedActiveBarbers = unstable_cache(
   async (): Promise<BarberOption[]> => {
-    const supabase = getPublicSupabaseClient();
+    const supabase = createAdminAuthClient();
     const { data, error } = await supabase
       .from("profiles")
       .select("id, first_name, last_name, display_name")
@@ -85,7 +67,7 @@ export const getCachedActiveBarbers = unstable_cache(
 
 export const getCachedTotalBookingsCount = unstable_cache(
   async (): Promise<number> => {
-    const supabase = getPublicSupabaseClient();
+    const supabase = createAdminAuthClient();
     const { count, error } = await supabase
       .from("bookings")
       .select("id", { count: "exact", head: true })

@@ -8,7 +8,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getAvailableSlots, type Slot } from "@/utils/slots";
+import { fetchAvailableSlots } from "@/app/(customer)/booking/time/actions";
+import type { Slot } from "@/utils/slots";
 
 type BarberOption = {
   id: string;
@@ -88,7 +89,7 @@ export function HomeAvailability({ barbers }: HomeAvailabilityProps) {
     });
 
     const timeoutId = window.setTimeout(() => {
-      getAvailableSlots(resolvedSelectedId, dateISO)
+      fetchAvailableSlots(resolvedSelectedId, dateISO)
         .then((slots) => {
           if (isActive) {
             slotsCacheRef.current.set(cacheKey, slots);

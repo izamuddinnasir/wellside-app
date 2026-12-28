@@ -106,19 +106,23 @@ export function StepTwoForm() {
       return;
     }
 
-    const { error: profileError } = await supabase.from("profiles").upsert({
-      id: userId,
-      email: data.email.trim(),
-      first_name: values.firstName,
-      last_name: values.lastName,
-      phone: values.phone,
-    });
+    // The database saves these details from the sign-up data above. Without a
+    // session (email not confirmed yet) the profile cannot be written from here.
+    if (signUpData.session) {
+      const { error: profileError } = await supabase.from("profiles").upsert({
+        id: userId,
+        email: data.email.trim(),
+        first_name: values.firstName,
+        last_name: values.lastName,
+        phone: values.phone,
+      });
 
-    if (profileError) {
-      setErrorMessage(profileError.message);
-      toast.error(profileError.message);
-      setIsLoading(false);
-      return;
+      if (profileError) {
+        setErrorMessage(profileError.message);
+        toast.error(profileError.message);
+        setIsLoading(false);
+        return;
+      }
     }
 
     reset();

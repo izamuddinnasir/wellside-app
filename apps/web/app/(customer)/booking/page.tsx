@@ -18,6 +18,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { createAdminAuthClient } from "@/utils/supabase/admin";
 import { createClient } from "@/utils/supabase/server";
 import {
   buildBookingCancellationPayload,
@@ -130,7 +131,7 @@ const cancelBooking = async (formData: FormData) => {
           bookingId,
         });
       } else {
-        const { data: adminRows, error: adminError } = await supabase
+        const { data: adminRows, error: adminError } = await createAdminAuthClient()
           .from("profiles")
           .select("email")
           .eq("role", "admin")

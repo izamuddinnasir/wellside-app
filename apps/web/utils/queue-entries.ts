@@ -1,4 +1,3 @@
-import { createClient } from "@/utils/supabase/server";
 import { createAdminClient } from "@/utils/supabase/server";
 
 export type QueueEntry = {
@@ -39,7 +38,7 @@ export const joinQueue = async (
   name: string,
   phone: string,
 ): Promise<{ queueNumber: number; waitingAhead: number } | { error: string }> => {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
   const today = getMalaysiaToday();
 
   // Get next queue number
