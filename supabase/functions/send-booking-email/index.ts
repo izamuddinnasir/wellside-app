@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const RESEND_API = "https://api.resend.com/emails";
-const DEFAULT_FROM = "Wellside <no-reply@mail.wellside.xyz>";
+const DEFAULT_FROM = "Wellside <no-reply@mail.wellside.my>";
 const TIME_ZONE = "Asia/Kuala_Lumpur";
 
 const dateFormatter = new Intl.DateTimeFormat("en-MY", {

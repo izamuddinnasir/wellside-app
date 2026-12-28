@@ -1,7 +1,7 @@
 import { Resend } from "resend";
 import type * as React from "react";
 
-const DEFAULT_FROM = "Wellside <no-reply@mail.wellside.xyz>";
+const DEFAULT_FROM = "Wellside <no-reply@mail.wellside.my>";
 
 type SendEmailOptions = {
   to: string | string[];
